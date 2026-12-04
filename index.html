@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#8a3b5c">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%238a3b5c'/%3E%3Ctext x='50' y='62' font-size='52' text-anchor='middle'%3E%F0%9F%92%97%3C/text%3E%3C/svg%3E">
+<title>心跳默契局 · 情侣小游戏</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: "PingFang SC","Microsoft YaHei",sans-serif;
+    min-height:100vh;
+    background: linear-gradient(135deg,#2b1a3d 0%,#4a2554 45%,#8a3b5c 100%);
+    color:#fff2f6;
+    display:flex; align-items:center; justify-content:center;
+    padding:24px;
+  }
+  .card {
+    width:100%; max-width:520px;
+    background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.15);
+    border-radius:24px;
+    padding:32px 28px;
+    box-shadow:0 20px 60px rgba(0,0,0,.35);
+    backdrop-filter: blur(8px);
+  }
+  h1 { font-size:26px; text-align:center; letter-spacing:2px; }
+  .sub { text-align:center; font-size:13px; opacity:.7; margin-top:6px; }
+  .heart { color:#ff6b8a; }
+  button {
+    font-family:inherit; cursor:pointer; border:none; border-radius:14px;
+    transition: transform .12s, box-shadow .12s, background .2s;
+  }
+  button:active { transform: scale(.96); }
+  .btn-main {
+    display:block; width:100%; padding:16px; margin-top:14px;
+    font-size:17px; font-weight:bold;
+    background:linear-gradient(90deg,#ff6b8a,#ff9a76); color:#fff;
+    box-shadow:0 6px 18px rgba(255,107,138,.35);
+  }
+  .btn-main:hover { transform: translateY(-2px); }
+  .btn-ghost {
+    background:rgba(255,255,255,.12); color:#fff; padding:12px 18px;
+    font-size:14px; margin-top:10px; width:100%;
+  }
+  .opt {
+    display:block; width:100%; padding:14px; margin-top:10px;
+    font-size:15px; text-align:left;
+    background:rgba(255,255,255,.10); color:#fff;
+    border:1px solid rgba(255,255,255,.18);
+  }
+  .opt:hover { background:rgba(255,255,255,.2); }
+  .opt.picked { background:#ff6b8a; border-color:#ff6b8a; }
+  .scorebar {
+    display:flex; justify-content:space-between; margin-top:18px;
+    font-size:14px; opacity:.85;
+  }
+  .hidden { display:none; }
+  .turn-hint {
+    text-align:center; font-size:14px; margin-top:16px;
+    padding:10px; border-radius:12px;
+    background:rgba(255,255,255,.08);
+  }
+  .dice {
+    font-size:64px; text-align:center; margin:18px 0;
+    transition: transform .3s;
+  }
+  .dice.rolling { animation: shake .5s infinite; }
+  @keyframes shake {
+    0%,100%{transform:rotate(-12deg)} 25%{transform:rotate(12deg) translateY(-8px)}
+    50%{transform:rotate(-8deg) translateY(4px)} 75%{transform:rotate(8deg) translateY(-8px)}
+  }
+  .task-text {
+    text-align:center; font-size:17px; line-height:1.7;
+    padding:18px; border-radius:14px;
+    background:rgba(255,107,138,.15);
+    border:1px dashed rgba(255,107,138,.5);
+    margin-top:8px;
+  }
+  .compare-box { margin-top:16px; padding:16px; border-radius:14px; background:rgba(255,255,255,.08); }
+  .compare-box h3 { font-size:15px; margin-bottom:8px; }
+  .match-yes { color:#7dffb0; font-weight:bold; }
+  .match-no { color:#ff9aa8; font-weight:bold; }
+  .streak { text-align:center; font-size:13px; opacity:.75; margin-top:12px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>心跳默契局 <span class="heart">♥</span></h1>
+  <div class="sub">两个人 · 一块屏 · 看看你们到底有多懂彼此</div>
+
+  <!-- 主菜单 -->
+  <div id="menu">
+    <button class="btn-main" onclick="startQuiz()">🎯 默契问答</button>
+    <button class="btn-main" onclick="startDice()">🎲 真心话骰子</button>
+    <div class="sub" style="margin-top:16px">玩法：轮流把手机递给对方作答，谁也不许偷看！</div>
+  </div>
+
+  <!-- 默契问答 -->
+  <div id="quiz" class="hidden">
+    <div class="scorebar">
+      <span id="roundInfo">第 1 题</span>
+      <span>默契值：<span id="score" class="heart">0</span> ♥</span>
+    </div>
+    <div class="turn-hint" id="turnHint">📱 请把屏幕递给 A，别偷看哦</div>
+    <h2 id="qText" style="font-size:18px; margin-top:18px; line-height:1.6;"></h2>
+    <div id="optArea"></div>
+    <div id="compare" class="compare-box hidden"></div>
+    <button class="btn-ghost hidden" id="nextBtn" onclick="nextQ()">下一题 →</button>
+    <button class="btn-ghost" onclick="backMenu()">← 返回菜单</button>
+  </div>
+
+  <!-- 真心话骰子 -->
+  <div id="dice" class="hidden">
+    <div class="dice" id="diceEmoji">🎲</div>
+    <div class="task-text" id="taskText">点击下方按钮，命运骰决定谁做什么事！</div>
+    <button class="btn-main" id="rollBtn" onclick="rollDice()">掷骰子！</button>
+    <button class="btn-ghost" onclick="backMenu()">← 返回菜单</button>
+  </div>
+</div>
+
+<script>
+// ===== 默契问答题库 =====
+const QUESTIONS = [
+  {q:"对方最想吃的一道夜宵是？", opts:["烧烤炸串","奶茶甜品","泡面速食","水果沙拉"]},
+  {q:"对方生气时最希望你怎么做？", opts:["先哄再说","给空间冷静","讲道理分析","买礼物道歉"]},
+  {q:"对方更想去的旅行类型？", opts:["海边躺平","爬山徒步","城市逛吃","古镇拍照"]},
+  {q:"对方最喜欢的相处模式？", opts:["天天黏在一起","各自忙各自玩","固定约会节奏","随时视频报备"]},
+  {q:"对方的手机屏保/壁纸最接近？", opts:["对方的照片","风景萌宠","偶像/角色","默认壁纸"]},
+  {q:"对方最怕的一件事？", opts:["虫子","恐怖片","吵架冷战","排队和等待"]},
+  {q:"对方偷偷希望你改掉的一个习惯？", opts:["回消息太慢","乱丢东西","熬夜","说'随便'"]},
+  {q:"如果对方中了大奖，第一反应会是？", opts:["先告诉TA","先藏起来","先查真假","先发朋友圈"]},
+  {q:"对方理想的周末早晨是？", opts:["睡到自然醒","早起吃早餐","赖床刷手机","一起出门走走"]},
+  {q:"对方觉得你们最像哪种动物组合？", opts:["猫和狗","两只猫","兔子和狼","企鹅伴侣"]},
+];
+
+// ===== 真心话骰子任务库 =====
+const TASKS = [
+  {d:"💋", t:"深情的亲对方一下，不许敷衍！"},
+  {d:"🗣️", t:"真心话：说出对方身上你最欣赏的一点。"},
+  {d:"🤗", t:"抱住对方十秒钟，计时开始！"},
+  {d:"🎭", t:"模仿对方生气时的表情和口头禅，要演像！"},
+  {d:"💌", t:"即兴给对方写一句情话，不许用老梗。"},
+  {d:"🎵", t:"唱一句对方最爱的歌（跑调也算数）。"},
+  {d:"🍦", t:"许愿：对方明天必须满足你一个小愿望。"},
+  {d:"📸", t:"摆一个对方最讨厌的自拍姿势合影一张。"},
+  {d:"🧠", t:"真心话：第一次见对方时，你的真实第一印象是什么？"},
+  {d:"🫶", t:"夸对方三句，每句不许重复形容词！"},
+];
+
+// PWA: 注册离线缓存（本地 file:// 打开时自动跳过，不影响游戏）
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("./sw.js").catch(()=>{});
+}
+
+// ===== 状态 =====
+let order = null, step = 0, answers = [null, null], score = 0, streak = 0;
+let shuffled = [];
+
+function show(id){ ["menu","quiz","dice"].forEach(x=>document.getElementById(x).classList.toggle("hidden", x!==id)); }
+function backMenu(){ show("menu"); }
+
+// ===== 默契问答 =====
+function startQuiz(){
+  shuffled = QUESTIONS.map((q,i)=>({q,i})).sort(()=>Math.random()-.5).slice(0,6);
+  order = Math.random()<.5 ? ["A","B"] : ["B","A"];
+  step = 0; answers=[null,null]; score=0; streak=0;
+  document.getElementById("score").textContent = "0";
+  show("quiz");
+  renderQ();
+}
+function renderQ(){
+  const item = shuffled[step];
+  const names = order;
+  document.getElementById("roundInfo").textContent = `第 ${step+1} 题`;
+  document.getElementById("turnHint").textContent = `📱 请把屏幕递给 ${names[0]}，${names[1]} 别偷看哦`;
+  document.getElementById("qText").textContent = item.q;
+  document.getElementById("compare").classList.add("hidden");
+  document.getElementById("nextBtn").classList.add("hidden");
+  const area = document.getElementById("optArea");
+  area.innerHTML = "";
+  item.opts.forEach(o=>{
+    const b = document.createElement("button");
+    b.className = "opt"; b.textContent = o;
+    b.onclick = ()=> pick(o, b);
+    area.appendChild(b);
+  });
+}
+function pick(opt, btn){
+  const names = order;
+  if(step===0 || answers[0]!==null){
+    answers = [opt, null];
+    btn.classList.add("picked");
+    Array.from(document.getElementById("optArea").children).forEach(b=>b.onclick=null);
+    document.getElementById("turnHint").textContent = `✅ ${names[0]} 已作答！请把屏幕递给 ${names[1]}，回答同一题`;
+    // 重置选项供第二人选择
+    setTimeout(()=>{
+      const area = document.getElementById("optArea");
+      area.innerHTML="";
+      shuffled[step].opts.forEach(o=>{
+        const b=document.createElement("button");
+        b.className="opt"; b.textContent=o;
+        b.onclick=()=> pickSecond(o,b);
+        area.appendChild(b);
+      });
+    }, 600);
+  }
+}
+function pickSecond(opt, btn){
+  answers[1] = opt;
+  btn.classList.add("picked");
+  Array.from(document.getElementById("optArea").children).forEach(b=>b.onclick=null);
+  const item = shuffled[step];
+  const names = order;
+  const box = document.getElementById("compare");
+  const match = answers[0]===answers[1];
+  if(match){ score += 10 + streak*5; streak++; } else { streak = 0; }
+  document.getElementById("score").textContent = score;
+  box.innerHTML = `<h3>揭晓时刻 ${item.q}</h3>
+    <p>${names[0]}：<b>${answers[0]}</b> ｜ ${names[1]}：<b>${answers[1]}</b></p>
+    <p style="margin-top:8px">${match
+      ? '<span class="match-yes">💘 心有灵犀！+'+(10+(streak-1)*5)+' 默契值</span>（连击 x'+streak+'）'
+      : '<span class="match-no">💔 没对上……快互相盘问谁说谎了！</span>'}</p>`;
+  box.classList.remove("hidden");
+  document.getElementById("turnHint").textContent = match ? "默契爆发！继续保持！" : "不对劲……当面问清楚！";
+  document.getElementById("nextBtn").classList.remove("hidden");
+}
+function nextQ(){
+  step++;
+  if(step >= shuffled.length){ finishQuiz(); } else { renderQ(); }
+}
+function finishQuiz(){
+  const msg = score>=90 ? "🏆 天生一对！建议直接去领证（bushi）"
+        : score>=50 ? "💞 很有默契，但还有小秘密没坦白哦"
+        : score>=20 ? "🤔 有基础，但沟通要加把劲啦"
+        : "😅 你们怕不是刚认识？快开启灵魂对话模式！";
+  document.getElementById("qText").textContent = "终局结算";
+  document.getElementById("optArea").innerHTML = `<div class="task-text" style="font-size:19px">
+    最终默契值：<span class="heart" style="font-size:28px">${score}</span> ♥<br><br>${msg}</div>`;
+  document.getElementById("turnHint").textContent = "📸 建议截图留念";
+  document.getElementById("roundInfo").textContent = "完";
+  document.getElementById("compare").classList.add("hidden");
+  document.getElementById("nextBtn").classList.add("hidden");
+}
+
+// ===== 真心话骰子 =====
+let rolling = false;
+function startDice(){ show("dice"); document.getElementById("taskText").textContent = "点击下方按钮，命运骰决定谁做什么事！"; }
+function rollDice(){
+  if(rolling) return;
+  rolling = true;
+  const emoji = document.getElementById("diceEmoji");
+  const btn = document.getElementById("rollBtn");
+  emoji.classList.add("rolling");
+  btn.textContent = "命运旋转中……";
+  let ticks = 0;
+  const timer = setInterval(()=>{
+    emoji.textContent = TASKS[Math.floor(Math.random()*TASKS.length)].d;
+    ticks++;
+    if(ticks>=10){
+      clearInterval(timer);
+      emoji.classList.remove("rolling");
+      const t = TASKS[Math.floor(Math.random()*TASKS.length)];
+      emoji.textContent = t.d;
+      const who = Math.random()<.5 ? "A" : "B";
+      document.getElementById("taskText").innerHTML = `<b style="color:#ffd27d">${who} 执行</b><br>${t.t}`;
+      btn.textContent = "再掷一次！";
+      rolling = false;
+    }
+  }, 120);
+}
+</script>
+</body>
+</html>
