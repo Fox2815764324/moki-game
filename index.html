@@ -95,6 +95,7 @@
   <div id="menu">
     <button class="btn-main" onclick="startQuiz()">🎯 默契问答</button>
     <button class="btn-main" onclick="startDice()">🎲 真心话骰子</button>
+    <button class="btn-main" onclick="startDiceHot()">🔥 情趣大冒险</button>
     <div class="sub" style="margin-top:16px">玩法：轮流把手机递给对方作答，谁也不许偷看！</div>
   </div>
 
@@ -148,6 +149,22 @@ const TASKS = [
   {d:"📸", t:"摆一个对方最讨厌的自拍姿势合影一张。"},
   {d:"🧠", t:"真心话：第一次见对方时，你的真实第一印象是什么？"},
   {d:"🫶", t:"夸对方三句，每句不许重复形容词！"},
+];
+
+// 情趣大冒险任务库（只适合两个人的模式）
+const TASKS_HOT = [
+  {d:"💋", t:"慢速吻对方 10 秒，中途不许加速。"},
+  {d:"🙈", t:"蒙上眼睛，靠触觉猜对方亲在哪里，猜错加罚一局。"},
+  {d:"👂", t:"贴着对方耳朵，用气声说一句最想对TA说的话。"},
+  {d:"🫦", t:"不用手，只靠嘴把一块小零食喂到对方嘴里。"},
+  {d:"🔥", t:"亲对方的脖子/耳后 5 秒，地点自选。"},
+  {d:"🪑", t:"接下来的 3 分钟，必须坐在对方腿上玩。"},
+  {d:"🖐️", t:"给对方做一段按摩，部位TA说了算。"},
+  {d:"🛌", t:"真心话 + 冒险二选一：说出一个没尝试过但想和TA一起做的事 / 直接开始做。"},
+  {d:"👕", t:"闭眼摸对方身上一处，猜是哪里，猜错亲TA一下。"},
+  {d:"🔒", t:"从现在起 10 分钟内，对方说什么你都要先亲一口再回答。"},
+  {d:"🌙", t:"对视 30 秒不许笑，先笑的人由对方指定接受一个惩罚。"},
+  {d:"❤️‍🔥", t:"用三个词形容对方最让你心动的瞬间，越具体越好。"},
 ];
 
 // PWA: 注册离线缓存（本地 file:// 打开时自动跳过，不影响游戏）
@@ -246,8 +263,15 @@ function finishQuiz(){
 }
 
 // ===== 真心话骰子 =====
-let rolling = false;
-function startDice(){ show("dice"); document.getElementById("taskText").textContent = "点击下方按钮，命运骰决定谁做什么事！"; }
+let rolling = false, dicePool = TASKS;
+function startDice(){
+  show("dice"); dicePool = TASKS;
+  document.getElementById("taskText").textContent = "点击下方按钮，命运骰决定谁做什么事！";
+}
+function startDiceHot(){
+  show("dice"); dicePool = TASKS_HOT;
+  document.getElementById("taskText").textContent = "🔥 情趣模式已开启……这只适合两个人的世界，命运骰不听任何人求情！";
+}
 function rollDice(){
   if(rolling) return;
   rolling = true;
@@ -257,12 +281,12 @@ function rollDice(){
   btn.textContent = "命运旋转中……";
   let ticks = 0;
   const timer = setInterval(()=>{
-    emoji.textContent = TASKS[Math.floor(Math.random()*TASKS.length)].d;
+    emoji.textContent = dicePool[Math.floor(Math.random()*dicePool.length)].d;
     ticks++;
     if(ticks>=10){
       clearInterval(timer);
       emoji.classList.remove("rolling");
-      const t = TASKS[Math.floor(Math.random()*TASKS.length)];
+      const t = dicePool[Math.floor(Math.random()*dicePool.length)];
       emoji.textContent = t.d;
       const who = Math.random()<.5 ? "A" : "B";
       document.getElementById("taskText").innerHTML = `<b style="color:#ffd27d">${who} 执行</b><br>${t.t}`;
