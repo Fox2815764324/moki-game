@@ -357,7 +357,7 @@ function setupConn(conn,isHost){
  conn.on('data',d=>{
   if(d.t==='hello'){remotePick=CHARS.find(c=>c.id===d.ch)||CHARS[0];}
   if(d.t==='input'){guestIn=d.k;}
-  if(d.t==='state'&&MODE==='guest'){lastState=d.s;applySnap(d.s);}
+  if(d.t==='state'&&MODE==='guest'){lastStateT=Date.now();if(G.netWarn){G.netWarn=false;}lastState=d.s;applySnap(d.s);}
   if(d.t==='next'){if(G.matchEnd)nextRound();}
  });
  conn.on('close',()=>{netMsg('对方断线了');if(screen==='game')toMenu('对方断线');});
@@ -437,10 +437,24 @@ cv.addEventListener('pointerdown',()=>{if(screen==='game'&&G.over)nextRound();})
 function loop(){
  if(screen!=='game')return;
  if(MODE==='guest')return; // 嘉宾只渲染收到的状态
- const[i1,i2]=myInput()||[{},{}];
- if(!G.over){step(G.p1,i1,G.p2);step(G.p2,i2,G.p1);stepProjs();checkRound();
-  if(MODE==='host'&&net.conn&&frameCount%10===0)send({t:'state',s:snap()});}
+ try{
+  const[i1,i2]=myInput()||[{},{}];
+  if(!G.over){step(G.p1,i1,G.p2);step(G.p2,i2,G.p1);stepProjs();checkRound();
+   if(MODE==='host'&&net.conn&&frameCount%10===0)send({t:'state',s:snap()});}
+ }catch(e){simErr=(simErr||0)+1;if(simErr<5)console.error(e);if(simErr===60)toMenu('游戏内部出错，已自动返回菜单');}
 }
+let simErr=0;
+// 嘉宾端断线看门狗：收不到状态时提示并自动返回
+let lastStateT=Date.now();
+setInterval(()=>{
+ if(MODE==='guest'&&screen==='game'){
+  const gap=Date.now()-lastStateT;
+  if(gap>4000&&!G.netWarn){G.netWarn=true;G.roundMsg='网络卡顿/对方可能掉线…';G.msgT=9999;}
+  if(gap>10000){MODE=null;G.netWarn=false;toMenu('连接中断，已自动返回菜单');}
+ }
+},1000);
+// 全局报错可见化
+addEventListener('error',e=>{try{G.roundMsg='出错: '+e.message;G.msgT=200;}catch(_){}});
 let frameCount=0;
 setInterval(()=>{frameCount++;loop();},1000/60); // 逻辑用定时器驱动，后台/锁屏也不停
 (function renderLoop(){requestAnimationFrame(renderLoop);if(screen==='game')render();})();
