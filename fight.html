@@ -219,8 +219,8 @@ function step(f,inp,foe){
  else if(f.st==='attack'||f.st==='special'){
    f.stT--;const A=f.atk;
    if(f.st==='attack'){
-     const ph=A.startup+A.active;
-     if(f.stT>A.recover&&f.stT<=ph&&!f.hasHit){ // active帧
+     const ph=A.recover+A.active;
+     if(f.stT>A.recover-1&&f.stT<=ph&&!f.hasHit){ // active帧
        const hb={x:f.face>0?f.x:f.x-A.rng,y:f.y-52,w:A.rng,h:30};
        if(overlap(hb,bodyRect(foe))){f.hasHit=true;dmgTo(foe,A.dmg,A.kb,f);}
      }
@@ -341,7 +341,7 @@ function render(){
  // 角色
  for(const[f,foe]of[[G.p1,G.p2],[G.p2,G.p1]]){if(!f)break;
   const pose=f.st==='walk'?1:f.st==='jump'||!f.onG?2:(f.st==='attack'||f.st==='special')?3:f.st==='hit'?4:f.st==='block'?5:0;
-  let aph=f.x*0.12;
+  let aph=f.x*0.012; // 步频：约40px一个完整摆腿周期
   if(f.st==='attack'&&f.atk){const t=f.atk.startup+f.atk.active+f.atk.recover;aph=(t-f.stT)/t;}
   else if(f.st==='special'){aph=(26-f.stT)/26;}
   ctx.fillStyle='#00000055';ctx.beginPath();ctx.ellipse(f.x,474,20,5,0,0,7);ctx.fill();
