@@ -47,6 +47,8 @@
     <button class="btn" id="bLocal">同屏双人</button>
     <button class="btn" id="bOnline">联机对战</button>
     <button class="btn ghost sm" id="bHelp">操作说明</button>
+    <button class="btn sm" id="bFs" style="display:none">📱 全屏启动（横屏锁定）</button>
+    <div class="help" id="pwaTip" style="display:none">💡 想要 APP 体验：用浏览器菜单里的「添加到主屏幕」，桌面就有图标啦</div>
     <div class="help" id="helpTxt" style="display:none">
       P1：A/D 移动 · W 跳 · S 防御 · J 轻 · K 重 · L 必杀<br>
       P2：←/→ 移动 · ↑ 跳 · ↓ 防御 · 1 轻 · 2 重 · 3 必杀<br>
@@ -408,10 +410,18 @@ function buildGrid(){
    buildGrid();};
   g.appendChild(d);});
 }
+// 全屏+横屏锁定（手机端）
+if(isTouch){$('bFs').style.display='inline-block';$('pwaTip').style.display='block';}
+async function goFullscreen(){
+ try{await document.documentElement.requestFullscreen();}catch(e){}
+ try{await screen.orientation.lock('landscape');}catch(e){}
+ checkRotate();
+}
+$('bFs').onclick=goFullscreen;
 // 主菜单
 $('bHelp').onclick=()=>{const h=$('helpTxt');h.style.display=h.style.display==='none'?'block':'none';};
-$('bLocal').onclick=()=>{MODE='local';goCharSel(true);};
-$('bOnline').onclick=()=>goNet();
+$('bLocal').onclick=()=>{if(isTouch)goFullscreen();MODE='local';goCharSel(true);};
+$('bOnline').onclick=()=>{if(isTouch)goFullscreen();goNet();};
 $('bNetBack').onclick=()=>toMenu();
 $('bHost').onclick=()=>hostRoom();
 $('bJoin').onclick=()=>{const c=$('codeIn').value.trim().toUpperCase();if(c.length===5)joinRoom(c);else netMsg('房间码是5位');};
