@@ -249,7 +249,7 @@ function step(f,inp,foe){
  // 物理
  if(!f.onG||f.vy<0){f.vy+=0.7;}
  f.x+=f.vx;f.y+=f.vy;
- if(f.y>=470){f.y=470;f.vy=0;f.onG=true;}else f.onG=false;
+ if(f.y>=470){f.y=470;f.vy=0;if(!f.onG)f.st='idle';f.onG=true;}else f.onG=false;
  if(!f.onG&&f.st==='idle')f.st='jump';
  f.x=Math.max(30,Math.min(930,f.x));
  if(f.st==='idle'||f.st==='walk'&&inp.L!==inp.R)f.face=inp.R?1:(inp.L?-1:f.face);
