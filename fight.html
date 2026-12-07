@@ -210,6 +210,8 @@ function dmgTo(f,d,kb,src){
  let mul=1;if(f.st==='block'&&f.face===-src.face)mul=0.15;
  const dealt=d*mul;
  f.hp=Math.max(0,f.hp-dealt);f.flash=6;f.st='hit';f.stT=12;f.vx=kb*f.face*-1;
+ f.meter=Math.min(100,f.meter+dealt*0.9);            // 挨打回气
+ src.meter=Math.min(100,src.meter+dealt*1.2);        // 命中回气
  G.shake=Math.min(16,4+dealt*0.5);
  if(mul>=1){G.hitstop=dealt>8?4:2;} // 打击顿帧（防御不顿）
  G.fx.push({t:'hit',x:f.x,y:f.y-40,life:8,color:src.ch.color});
@@ -220,8 +222,9 @@ function dmgTo(f,d,kb,src){
 }
 function doAtk(f,inp,foe){
  if(f.st!=='idle'&&f.st!=='walk'&&f.st!=='jump')return;
- if(inp.aS&&f.meter>=50){ // 必杀
-   f.meter-=50;f.st='special';f.stT=f.ch.special==='dash'?20:26;f.hasHit=false;f.atk={type:'special'};
+const SP_COST=40; // 必杀耗气
+ if(inp.aS&&f.meter>=SP_COST){ // 必杀
+   f.meter-=SP_COST;f.st='special';f.stT=f.ch.special==='dash'?20:26;f.hasHit=false;f.atk={type:'special'};
    G.fx.push({t:'flash',life:10,color:f.ch.color});
    G.fx.push({t:'ring',x:f.x,y:f.y-30,life:18,color:f.ch.color});
    return;}
@@ -352,7 +355,7 @@ function render(){
   ctx.fillText(f.ch.name+'  '+(G.wins[i])+'胜',i?x+w:x,y+24);
   // 气槽
   ctx.fillStyle='#1a1424';ctx.fillRect(x,y+30,w*0.5,8);ctx.fillStyle='#ffd93c';ctx.fillRect(i?x+w*0.5-w*0.5*f.meter/100:x,y+30,w*0.5*f.meter/100,8);
-  ctx.font='10px sans-serif';ctx.fillStyle='#9c8aa8';ctx.fillText(f.meter>=100?'必杀就绪！':'气 '+Math.floor(f.meter),i?x+w:x-0,y+48);
+  ctx.fillStyle='#9c8aa8';ctx.fillText(f.meter>=SP_COST?'必杀就绪！':'气 '+Math.floor(f.meter),i?x+w:x-0,y+48);
  }
  // 计时
  ctx.fillStyle='#ffd9a0';ctx.font='bold 30px sans-serif';ctx.textAlign='center';ctx.fillText(Math.ceil(Math.max(0,G.timer)),480,42);
