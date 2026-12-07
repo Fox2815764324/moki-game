@@ -114,27 +114,38 @@ const CHARS=[
  {id:'kl',name:'可乐',color:'#ff6b8a',ear:'#d04a6a',spd:2.6,dmg:1.25,hp:115,sp:'气泡震',desc:'重装 · 范围爆发',special:'wave'},
  {id:'dd',name:'一灯',color:'#ffe14d',ear:'#c8a81c',spd:2.2,dmg:1.0,hp:95,sp:'仙丹',desc:'慢但狠 · 巨大仙丹',special:'egg'}
 ];
-function drawCh(g,c,x,y,face,pose,flash){ // pose:0站 1走 2跳 3出拳 4受击 5防
-  g.save();g.translate(x,y);g.scale(face,1);
-  const bodyC=flash>0?'#fff':c.color;
-  g.fillStyle=bodyC;
-  if(pose===2){g.translate(0,-14);}
-  // 腿
-  g.fillStyle='#2a2038';const lg=pose===1?6:0;g.fillRect(-10+lg,-14,8,16);g.fillRect(2-lg,-14,8,16);
-  // 身体
-  g.fillStyle=bodyC;g.fillRect(-12,-44,24,32);
-  // 手
-  const arm=pose===3?16:(pose===5?8:2);g.fillRect(4,-40,arm,7);
-  g.fillRect(-14,-40,8,7);
-  // 头
-  g.beginPath();g.arc(0,-52,13,0,7);g.fill();
-  // 耳朵
-  g.fillStyle=flash>0?'#fff':c.ear;
-  g.beginPath();g.moveTo(-12,-60);g.lineTo(-4,-60);g.lineTo(-8,-76);g.closePath();g.fill();
-  g.beginPath();g.moveTo(4,-60);g.lineTo(12,-60);g.lineTo(9,-74);g.closePath();g.fill();
-  // 眼
-  g.fillStyle='#1a1424';if(pose!==4){g.fillRect(2,-56,3,4);g.fillRect(8,-56,3,4);}else{g.fillRect(1,-54,10,3);}
-  g.restore();
+function limb(g,x,y,a1,l1,a2,l2){const x1=x+Math.sin(a1)*l1,y1=y+Math.cos(a1)*l1,x2=x1+Math.sin(a1+a2)*l2,y2=y1+Math.cos(a1+a2)*l2;
+ g.beginPath();g.moveTo(x,y);g.lineTo(x1,y1);g.lineTo(x2,y2);g.stroke();return[x2,y2];}
+function drawCh(g,c,x,y,face,pose,flash,ph=0){
+ g.save();g.translate(x,y);g.scale(face,1);
+ const col=flash>0?'#ffffff':c.color;
+ g.strokeStyle=col;g.lineWidth=4;g.lineCap='round';g.lineJoin='round';
+ const P=Math.PI,hipY=-30,shY=-49,headY=-58,headR=7;
+ let lean=0,aF=[0.5,0.4],aB=[P-0.5,0.4],lF=[0.22,-0.1],lB=[-0.22,0.1],crouch=0;
+ if(pose===1){const s=Math.sin(ph*P*4);
+  lF=[0.22+s*0.45,-0.12+Math.max(0,-s)*0.5];lB=[0.22-s*0.45,-0.12+Math.max(0,s)*0.5];
+  aF=[0.5-s*0.35,0.4];aB=[P-0.5+s*0.35,0.4];crouch=Math.abs(Math.cos(ph*P*4))*1.5;}
+ else if(pose===2){lF=[0.9,-1.5];lB=[0.5,-1.6];aF=[2.0,0.3];aB=[P-2.0,-0.3];lean=0.08;}
+ else if(pose===3){const ext=Math.sin(Math.min(ph,1)*P);
+  aF=[0.6+ext*0.97,0.15];aB=[P-0.5-ext*0.4,0.5];lean=0.2*ext;
+  lF=[0.2+0.35*ext,-0.1];lB=[-0.2-0.4*ext,0.35];crouch=ext*2;}
+ else if(pose===4){lean=-0.45;aF=[1.3,0.7];aB=[P-1.3,0.7];lF=[0.5,0.1];lB=[-0.5,0.2];}
+ else if(pose===5){lean=0.12;aF=[1.35,0.15];aB=[1.5,0.1];lF=[0.3,0.3];lB=[-0.3,0.3];crouch=4;}
+ const shx=lean*16,shy=shY+crouch,hy=hipY+crouch;
+ g.globalAlpha=0.5;
+ limb(g,shx,shy,aB[0],9,aB[1],9);
+ limb(g,0,hy,lB[0],13,lB[1],13);
+ g.globalAlpha=1;
+ g.beginPath();g.moveTo(0,hy);g.lineTo(shx,shy);g.stroke();
+ limb(g,0,hy,lF[0],13,lF[1],13);
+ limb(g,shx,shy,aF[0],9,aF[1],9);
+ const hx=lean*24,hyy=headY+crouch;
+ g.fillStyle=col;g.beginPath();g.arc(hx,hyy,headR,0,7);g.fill();
+ g.fillStyle=flash>0?'#ffffff':c.ear;
+ g.beginPath();g.moveTo(hx-8,hyy-3);g.lineTo(hx-2,hyy-5);g.lineTo(hx-6,hyy-15);g.closePath();g.fill();
+ g.beginPath();g.moveTo(hx+4,hyy-5);g.lineTo(hx+9,hyy-2);g.lineTo(hx+10,hyy-13);g.closePath();g.fill();
+ if(flash===0&&pose!==4){g.fillStyle='#1a1424';g.fillRect(hx+1,hyy-3,2,3);}
+ g.restore();
 }
 function charIcon(cvs,c){const g=cvs.getContext('2d');g.clearRect(0,0,70,70);g.save();g.translate(35,68);drawCh(g,c,0,0,1,0,0);g.restore();}
 
@@ -330,9 +341,11 @@ function render(){
  // 角色
  for(const[f,foe]of[[G.p1,G.p2],[G.p2,G.p1]]){if(!f)break;
   const pose=f.st==='walk'?1:f.st==='jump'||!f.onG?2:(f.st==='attack'||f.st==='special')?3:f.st==='hit'?4:f.st==='block'?5:0;
-  // 阴影
+  let aph=f.x*0.12;
+  if(f.st==='attack'&&f.atk){const t=f.atk.startup+f.atk.active+f.atk.recover;aph=(t-f.stT)/t;}
+  else if(f.st==='special'){aph=(26-f.stT)/26;}
   ctx.fillStyle='#00000055';ctx.beginPath();ctx.ellipse(f.x,474,20,5,0,0,7);ctx.fill();
-  drawCh(ctx,f.ch,f.x,f.y,f.face,pose,f.flash);}
+  drawCh(ctx,f.ch,f.x,f.y,f.face,pose,f.flash,aph);}
  // 特效
  for(const e of G.fx){
   if(e.t==='hit'){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,10+(8-e.life)*3,0,7);ctx.globalAlpha=e.life/8;ctx.stroke();ctx.globalAlpha=1;}
