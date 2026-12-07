@@ -247,7 +247,6 @@ function step(f,inp,foe){
    if(f.st==='attack'){
      const ph=A.recover+A.active;
      if(f.stT>A.recover-1&&f.stT<=ph&&!f.hasHit){ // active帧
-       G.fx.push({t:'slash',x:f.face>0?f.x+26:f.x-26,y:f.y-44,dir:f.face,life:5,color:f.ch.color,big:A.type==='heavy'});
        const hb={x:f.face>0?f.x:f.x-A.rng,y:f.y-52,w:A.rng,h:30};
        if(overlap(hb,bodyRect(foe))){f.hasHit=true;dmgTo(foe,A.dmg,A.kb,f);}
      }
@@ -379,13 +378,7 @@ function render(){
  // 特效（发光系用 lighter 叠加）
  ctx.save();
  for(const e of G.fx){
-  if(e.t==='slash'){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=e.life/6;
-   ctx.strokeStyle=e.color;ctx.lineWidth=e.big?7:4;
-   ctx.beginPath();
-   if(e.dir>0)ctx.arc(e.x,e.y,e.big?30:20,-1.3,1.3);else ctx.arc(e.x,e.y,e.big?30:20,Math.PI-1.3,Math.PI+1.3);
-   ctx.lineWidth=e.big?11:7;ctx.globalAlpha=e.life/12;ctx.stroke(); // 外圈伪辉光
-   ctx.lineWidth=e.big?7:4;ctx.globalAlpha=e.life/6;ctx.stroke();
-   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;}
+  if(e.t==='slash'){/* 已移除：改为仅命中反馈 */}
   else if(e.t==='spark'){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.max(0,e.life/16);
    ctx.fillStyle=e.color;ctx.fillRect(e.x-1.5,e.y-1.5,3,3);
    e.x+=e.vx;e.y+=e.vy;e.vy+=0.45;ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;}
