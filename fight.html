@@ -51,7 +51,7 @@
     <div class="help" id="pwaTip" style="display:none">💡 想要 APP 体验：用浏览器菜单里的「添加到主屏幕」，桌面就有图标啦</div>
     <div class="help" id="helpTxt" style="display:none">
       P1：A/D 移动 · W 跳 · S 防御 · J 轻 · K 重 · L 必杀<br>
-      P2：←/→ 移动 · ↑ 跳 · ↓ 防御 · 1 轻 · 2 重 · 3 必杀<br>
+      P2：←/→ 移动 · ↑ 跳 · ↓ 防御 · 小键盘或数字键 1轻 2重 3必杀<br>
       联机：一人建房得到房间码，另一人输码加入，电脑手机都行
     </div>
     <div class="msg" id="menuMsg"></div>
@@ -193,7 +193,7 @@ function startMatch(c1,c2){
 // ===================== 输入读取 =====================
 function localInput(pid){
  if(pid==='p1')return{L:keys.KeyA||tkeys.Left,R:keys.KeyD||tkeys.Right,U:keys.KeyW||tkeys.Up,D:keys.KeyS||tkeys.Down,aL:keys.KeyJ||tkeys.aL,aH:keys.KeyK||tkeys.aH,aS:keys.KeyL||tkeys.aS};
- return{L:keys.ArrowLeft,R:keys.ArrowRight,U:keys.ArrowUp,D:keys.ArrowDown,aL:keys.Digit1,aH:keys.Digit2,aS:keys.Digit3};
+ return{L:keys.ArrowLeft,R:keys.ArrowRight,U:keys.ArrowUp,D:keys.ArrowDown,aL:keys.Digit1||keys.Numpad1,aH:keys.Digit2||keys.Numpad2,aS:keys.Digit3||keys.Numpad3};
 }
 let guestIn={};let myRole='p1'; // 联机时自己控制哪一方
 function myInput(){
