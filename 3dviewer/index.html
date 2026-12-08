@@ -50,7 +50,8 @@ const ctl=new OrbitControls(camera,renderer.domElement);
 ctl.enableDamping=true;
 camera.position.set(0,0.6,4);
 
-const BASE='https://raw.githubusercontent.com/Fox2815764324/moki-game/main/3dviewer/';
+const BASE='https://fox2815764324.github.io/moki-game/3dviewer/';
+const cache={};  // 已拼装模型缓存
 const msg=document.getElementById('msg'), pgf=document.getElementById('pgf'), loadEl=document.getElementById('load');
 let cur=null;
 function fit(obj){
@@ -69,17 +70,28 @@ async function grab(url,tries=5){
   throw new Error('fail '+url);
 }
 async function fetchWhole(name){
-  const r=await fetch(BASE+'parts/'+name+'/manifest.json');
+  if(cache[name]) { pgf.style.width='100%'; return cache[name]; }
+  const r=await fetch(BASE+'parts/'+name+'/manifest.json',{cache:'force-cache'});
   const parts=(await r.json()).parts;
-  const chunks=[];
-  for(let i=0;i<parts.length;i++){
-    chunks.push(await grab(BASE+'parts/'+name+'/'+parts[i]));
-    msg.textContent=name+' 拼装中 '+(i+1)+'/'+parts.length;
-    pgf.style.width=((i+1)/parts.length*100)+'%';
+  const chunks=new Array(parts.length);
+  let done=0;
+  const CONC=6;
+  let next=0;
+  async function worker(){
+    while(true){
+      const i=next++;
+      if(i>=parts.length) return;
+      chunks[i]=await grab(BASE+'parts/'+name+'/'+parts[i]);
+      done++;
+      msg.textContent=name+' 拼装中 '+done+'/'+parts.length;
+      pgf.style.width=(done/parts.length*100)+'%';
+    }
   }
+  await Promise.all(Array.from({length:Math.min(CONC,parts.length)},worker));
   let total=chunks.reduce((a,c)=>a+c.length,0);
   const out=new Uint8Array(total); let o=0;
   for(const c of chunks){ out.set(c,o); o+=c.length; }
+  cache[name]=out.buffer;
   return out.buffer;
 }
 async function show(file){
