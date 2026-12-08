@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>橙汐 3D 全家桶</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:linear-gradient(180deg,#2b1a3d,#6b3565 55%,#e8825a);font-family:sans-serif}
+  #bar{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;gap:6px;padding:8px;flex-wrap:wrap;justify-content:center}
+  #bar button{padding:8px 14px;border:none;border-radius:16px;background:rgba(255,255,255,.22);color:#fff;font-size:14px;cursor:pointer;backdrop-filter:blur(4px)}
+  #bar button.on{background:#ff9a5a;color:#5a2a10;font-weight:bold}
+  #tip{position:fixed;bottom:10px;left:0;right:0;text-align:center;color:rgba(255,255,255,.75);font-size:12px;z-index:10}
+  #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#ffd9a0;font-size:16px;z-index:5}
+</style>
+</head>
+<body>
+<div id="bar">
+  <button data-m="young.glb">幼女期</button>
+  <button data-m="teen.glb">少女期</button>
+  <button data-m="adult.glb">成年期</button>
+  <button data-m="mature.glb">成熟期</button>
+  <button data-m="merge.obj">成熟期·合成版</button>
+</div>
+<div id="load">加载中…约30MB，稍等哦</div>
+<div id="tip">拖动旋转 · 双指缩放 · 模型可拖平移</div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OBJLoader} from 'three/addons/loaders/OBJLoader.js';
+import {MTLLoader} from 'three/addons/loaders/MTLLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,0.1,100);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,.9));
+const dl=new THREE.DirectionalLight(0xfff2dd,2.2); dl.position.set(3,5,4); scene.add(dl);
+const dl2=new THREE.DirectionalLight(0xffc9a0,1); dl2.position.set(-4,2,-3); scene.add(dl2);
+const ctl=new OrbitControls(camera,renderer.domElement);
+ctl.enableDamping=true;
+camera.position.set(0,1,4);
+
+let cur=null;
+const box=new THREE.Box3();
+function fit(obj){
+  box.setFromObject(obj);
+  const s=box.getSize(new THREE.Vector3()), c=box.getCenter(new THREE.Vector3());
+  const scale=2.2/Math.max(s.x,s.y,s.z);
+  obj.scale.setScalar(scale);
+  box.setFromObject(obj); box.getCenter(c);
+  obj.position.sub(c);
+  camera.position.set(0,0.6,4); ctl.target.set(0,0,0);
+}
+const loader=new GLTFLoader();
+async function show(file){
+  document.getElementById('load').style.display='flex';
+  if(cur){scene.remove(cur);cur=null}
+  const done=o=>{cur=o;scene.add(o);fit(o);document.getElementById('load').style.display='none'};
+  if(file.endsWith('.glb')){
+    loader.load(file,g=>done(g.scene),undefined,e=>{
+      document.getElementById('load').textContent='加载失败：'+e.type;});
+  }else{
+    const mtl=new MTLLoader().load('merge.mtl',m=>{m.preload();
+      new OBJLoader().setMaterials(m).load(file,o=>{
+        o.traverse(n=>{if(n.isMesh){n.material.side=THREE.DoubleSide}});done(o)});
+    },undefined,e=>{document.getElementById('load').textContent='加载失败';});
+  }
+}
+document.querySelectorAll('#bar button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#bar button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); show(b.dataset.m);
+});
+document.querySelector('[data-m="young.glb"]').classList.add('on');
+show('young.glb');
+(function loop(){requestAnimationFrame(loop);ctl.update();renderer.render(scene,camera)})();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body>
+</html>
