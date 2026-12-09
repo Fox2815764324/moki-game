@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>橙汐 · 单模型查看台</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:linear-gradient(180deg,#2b1a3d,#6b3565 55%,#e8825a);font-family:sans-serif}
+  #back{position:fixed;top:10px;left:10px;z-index:10;padding:6px 14px;border:none;border-radius:14px;background:rgba(255,255,255,.22);color:#fff;font-size:14px;cursor:pointer;backdrop-filter:blur(4px);text-decoration:none}
+  #tip{position:fixed;bottom:10px;left:0;right:0;text-align:center;color:rgba(255,255,255,.75);font-size:12px;z-index:10}
+  #load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#ffd9a0;font-size:16px;z-index:5}
+  #pg{width:min(60vw,320px);height:8px;border-radius:4px;background:rgba(0,0,0,.3);overflow:hidden}
+  #pgf{height:100%;width:0%;background:#ffb27a;transition:width .2s}
+</style>
+</head>
+<body>
+<a id="back" href="./">⌂ 返回大厅</a>
+<div id="load"><div id="msg">准备中…</div><div id="pg"><div id="pgf"></div></div></div>
+<div id="tip">拖动旋转 · 双指缩放 · 右键平移</div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+const MODELS={'qban.glb':'Q版','young.glb':'幼女期','teen.glb':'少女期','adult.glb':'成年期','mature.glb':'成熟期','merge.glb':'成熟期·合成版'};
+const file=new URLSearchParams(location.search).get('m')||'qban.glb';
+if(!MODELS[file]){document.getElementById('msg').textContent='未知模型：'+file;throw new Error('bad m')}
+document.title='橙汐 3D · '+MODELS[file];
+
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,0.1,100);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,.9));
+const dl=new THREE.DirectionalLight(0xfff2dd,2.2); dl.position.set(3,5,4); scene.add(dl);
+const dl2=new THREE.DirectionalLight(0xffc9a0,1); dl2.position.set(-4,2,-3); scene.add(dl2);
+const ctl=new OrbitControls(camera,renderer.domElement);
+ctl.enableDamping=true;
+camera.position.set(0,0.6,4);
+
+const BASE='https://fox2815764324.github.io/moki-game/3dviewer/';
+const msg=document.getElementById('msg'), pgf=document.getElementById('pgf'), loadEl=document.getElementById('load');
+function fit(obj){
+  const box=new THREE.Box3().setFromObject(obj);
+  const s=box.getSize(new THREE.Vector3()), c=box.getCenter(new THREE.Vector3());
+  obj.scale.setScalar(2.2/Math.max(s.x,s.y,s.z));
+  box.setFromObject(obj); box.getCenter(c);
+  obj.position.sub(c);
+  camera.position.set(0,0.6,4); ctl.target.set(0,0,0);
+}
+async function grab(url,tries=5){
+  for(let i=0;i<tries;i++){
+    try{ const r=await fetch(url); if(r.ok) return new Uint8Array(await r.arrayBuffer()); }catch(e){}
+    await new Promise(w=>setTimeout(w,1500));
+  }
+  throw new Error('fail '+url);
+}
+async function fetchWhole(name){
+  const r=await fetch(BASE+'parts/'+name+'/manifest.json',{cache:'force-cache'});
+  const parts=(await r.json()).parts;
+  const chunks=new Array(parts.length);
+  let done=0, next=0;
+  async function worker(){
+    while(true){
+      const i=next++;
+      if(i>=parts.length) return;
+      chunks[i]=await grab(BASE+'parts/'+name+'/'+parts[i]);
+      done++;
+      msg.textContent=MODELS[name]+' 拼装中 '+done+'/'+parts.length;
+      pgf.style.width=(done/parts.length*100)+'%';
+    }
+  }
+  await Promise.all(Array.from({length:Math.min(6,parts.length)},worker));
+  let total=chunks.reduce((a,c)=>a+c.length,0);
+  const out=new Uint8Array(total); let o=0;
+  for(const c of chunks){ out.set(c,o); o+=c.length; }
+  return out.buffer;
+}
+(async()=>{
+  try{
+    const buf=await fetchWhole(file);
+    msg.textContent='解析模型…';
+    new GLTFLoader().parse(buf,'',g=>{
+      scene.add(g.scene); fit(g.scene); loadEl.style.display='none';
+    },e=>{msg.textContent='解析失败:'+e});
+  }catch(e){msg.textContent='加载失败：'+e.message}
+})();
+(function loop(){requestAnimationFrame(loop);ctl.update();renderer.render(scene,camera)})();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body>
+</html>
