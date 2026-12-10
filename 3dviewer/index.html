@@ -13,7 +13,7 @@
   #grid{max-width:1000px;margin:34px auto;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
   .card{display:block;text-decoration:none;color:#fff;background:rgba(255,255,255,.10);border-radius:16px;overflow:hidden;backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.16);transition:transform .15s,background .15s}
   .card:hover{transform:translateY(-3px);background:rgba(255,255,255,.18)}
-  .card img{width:100%;height:210px;object-fit:cover;object-position:top;display:block;background:rgba(0,0,0,.25)}
+  .card img{width:100%;height:230px;object-fit:contain;display:block;background:rgba(255,255,255,.06);padding:8px}
   .cap{padding:12px 16px 14px}
   .cap h2{font-size:18px}
   .cap p{margin-top:4px;font-size:13px;color:rgba(255,255,255,.72)}
@@ -23,15 +23,16 @@
 <body>
 <header>
   <h1>🍊 橙汐 3D 全家桶</h1>
-  <p>点卡片进入对应模型 · 单页单模型，加载更快 · 数据均为 GitHub Pages 直供</p>
+  <p>点卡片进入对应模型 · 单页单模型，加载更快 · Cloudflare CDN 直供</p>
 </header>
 <div id="grid">
-  <a class="card" href="viewer.html?m=qban.glb"><img src="thumbs/qban.jpg" alt="Q版三视图"><div class="cap"><h2>🦊 Q版</h2><p>3头身三视图定稿生成 · PBR贴图 · 37MB</p></div></a>
+  <a class="card" href="renders.html"><img src="renders/thumbs/正面.jpg" alt="建模拆分渲染展"><div class="cap"><h2>🎨 拆分渲染展</h2><p>豆包渲染 · 七视图+八部件 · 点图放大</p></div></a>
+  <a class="card" href="viewer.html?m=qban.glb"><img src="thumbs/qban.jpg" alt="Q版三视图"><div class="cap"><h2>🦊 Q版</h2><p>3头身三视图定稿生成 · PBR贴图 · 2.5MB</p></div></a>
   <a class="card" href="viewer.html?m=young.glb"><img src="thumbs/young.jpg" alt="幼女期"><div class="cap"><h2>🌱 幼女期</h2><p>成长线第一阶段</p></div></a>
   <a class="card" href="viewer.html?m=teen.glb"><img src="thumbs/teen.jpg" alt="少女期"><div class="cap"><h2>📖 少女期</h2><p>成长线第二阶段</p></div></a>
   <a class="card" href="viewer.html?m=adult.glb"><img src="thumbs/adult.jpg" alt="成年期"><div class="cap"><h2>✨ 成年期</h2><p>成长线第三阶段</p></div></a>
   <a class="card" href="viewer.html?m=mature.glb"><img src="thumbs/mature.jpg" alt="成熟期"><div class="cap"><h2>🍂 成熟期</h2><p>成长线终形态</p></div></a>
-  <a class="card" href="viewer.html?m=merge.glb"><img src="thumbs/merge.jpg" alt="成熟期·合成版"><div class="cap"><h2>🍑 成熟期·合成版</h2><p>顶点色烘焙合并版 · 22MB</p></div></a>
+  <a class="card" href="viewer.html?m=merge.glb"><img src="thumbs/merge.jpg" alt="成熟期·合成版"><div class="cap"><h2>🍑 成熟期·合成版</h2><p>顶点色烘焙合并版 · 1.6MB</p></div></a>
 </div>
 <footer>拖动旋转 · 双指缩放 · 右键平移（进入单模页后）</footer>
 </body>

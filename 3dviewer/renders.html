@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>橙汐 · 建模拆分渲染展</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{min-height:100%;background:linear-gradient(180deg,#2b1a3d,#6b3565 55%,#e8825a);font-family:sans-serif;color:#fff}
+  header{text-align:center;padding:40px 0 8px}
+  header h1{font-size:28px;letter-spacing:3px}
+  header p{margin-top:8px;color:rgba(255,255,255,.7);font-size:14px}
+  .section{max-width:1050px;margin:26px auto 0;padding:0 16px}
+  .section h2{font-size:18px;color:rgba(255,255,255,.85);border-left:4px solid #e8825a;padding-left:10px;margin-bottom:12px}
+  #grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .card{background:rgba(255,255,255,.10);border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.16);cursor:zoom-in;transition:transform .15s,background .15s}
+  .card:hover{transform:translateY(-3px);background:rgba(255,255,255,.18)}
+  .card img{width:100%;height:220px;object-fit:contain;display:block;background:rgba(255,255,255,.06);padding:6px}
+  .card .cap{padding:8px 12px 10px;font-size:14px}
+  #lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9;align-items:center;justify-content:center;flex-direction:column}
+  #lightbox img{max-width:94vw;max-height:86vh;border-radius:10px}
+  #lightbox p{margin-top:10px;color:rgba(255,255,255,.75);font-size:14px}
+  footer{text-align:center;color:rgba(255,255,255,.55);font-size:12px;padding:26px 0 34px}
+  a.back{color:#ffd9b8;text-decoration:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎨 建模拆分渲染展</h1>
+  <p>豆包 Seed3D 整体+分件渲染 · 七视图+八部件 全套 · 2026-12-10</p>
+  <p style="margin-top:6px"><a class="back" href="index.html">← 返回大厅</a></p>
+</header>
+
+<div class="section"><h2>整体 · 七视图</h2>
+<div id="grid">
+  <div class="card" data-full="renders/正面.jpg"><img src="renders/thumbs/正面.jpg" loading="lazy"><div class="cap">整体 · 正面</div></div>
+  <div class="card" data-full="renders/背面A.jpg"><img src="renders/thumbs/背面A.jpg" loading="lazy"><div class="cap">整体 · 背面 A</div></div>
+  <div class="card" data-full="renders/背面B.jpg"><img src="renders/thumbs/背面B.jpg" loading="lazy"><div class="cap">整体 · 背面 B</div></div>
+  <div class="card" data-full="renders/侧面A.jpg"><img src="renders/thumbs/侧面A.jpg" loading="lazy"><div class="cap">整体 · 侧面 A</div></div>
+  <div class="card" data-full="renders/侧面B.jpg"><img src="renders/thumbs/侧面B.jpg" loading="lazy"><div class="cap">整体 · 侧面 B</div></div>
+  <div class="card" data-full="renders/侧面C.jpg"><img src="renders/thumbs/侧面C.jpg" loading="lazy"><div class="cap">整体 · 侧面 C</div></div>
+  <div class="card" data-full="renders/俯视.jpg"><img src="renders/thumbs/俯视.jpg" loading="lazy"><div class="cap">整体 · 俯视</div></div>
+</div></div>
+
+<div class="section"><h2>部件 · 拆分展示</h2>
+<div id="grid">
+  <div class="card" data-full="renders/素体.jpg"><img src="renders/thumbs/素体.jpg" loading="lazy"><div class="cap">素体（无头发）</div></div>
+  <div class="card" data-full="renders/耳朵.jpg"><img src="renders/thumbs/耳朵.jpg" loading="lazy"><div class="cap">狐狸耳朵</div></div>
+  <div class="card" data-full="renders/头发.jpg"><img src="renders/thumbs/头发.jpg" loading="lazy"><div class="cap">头发</div></div>
+  <div class="card" data-full="renders/头饰.jpg"><img src="renders/thumbs/头饰.jpg" loading="lazy"><div class="cap">头饰发箍</div></div>
+  <div class="card" data-full="renders/连衣裙.jpg"><img src="renders/thumbs/连衣裙.jpg" loading="lazy"><div class="cap">连衣裙</div></div>
+  <div class="card" data-full="renders/尾巴.jpg"><img src="renders/thumbs/尾巴.jpg" loading="lazy"><div class="cap">大尾巴</div></div>
+  <div class="card" data-full="renders/袜子.jpg"><img src="renders/thumbs/袜子.jpg" loading="lazy"><div class="cap">过膝袜</div></div>
+  <div class="card" data-full="renders/鞋子.jpg"><img src="renders/thumbs/鞋子.jpg" loading="lazy"><div class="cap">小皮鞋</div></div>
+</div></div>
+
+<div class="section"><h2>设定板 · 原案</h2>
+<div id="grid" style="grid-template-columns:1fr">
+  <div class="card" data-full="renders/设定板.jpg"><img src="renders/thumbs/设定板.jpg" loading="lazy" style="height:auto;max-height:520px"><div class="cap">三视图设定板 · 定稿</div></div>
+</div></div>
+
+<div id="lightbox"><img id="lbimg"><p id="lbcap"></p></div>
+<footer>点击任意展品放大查看 · 橙汐展览馆 · Cloudflare CDN</footer>
+<script>
+const lb=document.getElementById('lightbox'),img=document.getElementById('lbimg'),cap=document.getElementById('lbcap');
+document.querySelectorAll('.card').forEach(c=>c.addEventListener('click',()=>{
+  img.src=c.dataset.full; cap.textContent=c.querySelector('.cap').textContent; lb.style.display='flex';}));
+lb.addEventListener('click',()=>lb.style.display='none');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.style.display='none'});
+</script>
+</body>
+</html>
